@@ -52,7 +52,20 @@ def texto_de_busqueda(criterios: CriteriosConsulta) -> str:
     atributos = [
         v for v in criterios.atributos.values() if any(c.isdigit() for c in v) and any(c.isalpha() for c in v)
     ]
-    return _sin_palabras_vacias(" ".join(p for p in (criterios.producto, criterios.modelo, *atributos) if p))
+    return _sin_palabras_vacias(" ".join(p for p in (_tipo_de_producto(criterios.producto), criterios.modelo, *atributos) if p))
+
+
+def _tipo_de_producto(producto: str | None) -> str | None:
+    """Quita "de videojuegos" cuando acompaña a otro producto: "control de videojuegos" es un control.
+
+    Claude Haiku a veces lo agrega y esa palabra no está en la ficha del control, que quedaba por
+    debajo del puntaje mínimo (prueba de los 55 productos, 29 de noviembre de 2026). Si el producto
+    es el videojuego mismo, no se toca.
+    """
+    if not producto:
+        return producto
+    sin_complemento = re.sub(r"\s+(de|para)\s+videojuegos?\b", "", producto, flags=re.IGNORECASE).strip()
+    return sin_complemento or producto
 
 
 def _sin_palabras_vacias(texto: str) -> str:

@@ -37,6 +37,9 @@ class ProductoEncontrado:
     producto: Producto
     puntaje: float
     afinidad: float = 0  # parecido contando todos los atributos; solo sirve para ordenar
+    # Números del nombre que la consulta no dijo ("2" en "Switch 2 Pro Controller" si se pidió el
+    # "Switch Pro Controller"): suelen marcar otra versión, así que gana el que tenga menos
+    numeros_de_mas: int = 0
 
 
 def _normalizar(texto: str) -> str:
@@ -89,6 +92,7 @@ def buscar_productos(sesion: Session, criterios: CriteriosConsulta, puntaje_mini
     todos_los_atributos = _sin_palabras_vacias(" ".join(criterios.atributos.values()))
     # Un modelo de una sola pieza ("5") no identifica nada por sí solo
     modelo_identifica = bool(criterios.modelo) and len(_piezas(criterios.modelo)) >= 2
+    piezas_dichas = _piezas(" ".join([consulta, todos_los_atributos, criterios.marca or ""]))
     for producto in sesion.scalars(select(Producto)):
         texto_producto = _sin_palabras_vacias(" ".join(p for p in (producto.nombre_canonico, producto.modelo) if p))
         if not _marca_compatible(criterios, producto, texto_producto) or not _modelo_contenido(criterios, texto_producto):
@@ -98,8 +102,9 @@ def buscar_productos(sesion: Session, criterios: CriteriosConsulta, puntaje_mini
         puntaje = fuzz.token_set_ratio(texto, texto_producto)
         if puntaje >= puntaje_minimo or modelo_identifica:
             afinidad = fuzz.token_set_ratio(f"{texto} {todos_los_atributos}", texto_producto)
-            encontrados.append(ProductoEncontrado(producto, puntaje, afinidad))
-    return sorted(encontrados, key=lambda e: (-e.puntaje, -e.afinidad, e.producto.nombre_canonico))
+            numeros_de_mas = len({p for p in _piezas(producto.nombre_canonico) if p.isdigit()} - piezas_dichas)
+            encontrados.append(ProductoEncontrado(producto, puntaje, afinidad, numeros_de_mas))
+    return sorted(encontrados, key=lambda e: (-e.puntaje, -e.afinidad, e.numeros_de_mas, e.producto.nombre_canonico))
 
 
 def ofertas_vigentes(sesion: Session, producto_id: int, dias_vigencia: int | None = None) -> list[OfertaVigente]:

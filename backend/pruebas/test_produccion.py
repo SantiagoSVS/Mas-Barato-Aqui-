@@ -39,6 +39,20 @@ def test_la_raiz_entrega_la_interfaz(sitio: TestClient) -> None:
     assert "Mas Barato" in sitio.get("/").text
 
 
+@pytest.mark.parametrize("ruta", ["/", "/index.html", "/resultados", "/productos/5/historial"])
+def test_la_pagina_se_revalida_siempre(sitio: TestClient, ruta: str) -> None:
+    # Si el navegador guarda index.html, sigue mostrando la versión anterior tras publicar
+    assert sitio.get(ruta).headers["cache-control"] == "no-cache"
+
+
+def test_los_assets_con_huella_se_guardan_un_anio(sitio: TestClient) -> None:
+    assert sitio.get("/assets/app.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+
+
+def test_la_api_no_recibe_la_cabecera_de_la_interfaz(sitio: TestClient) -> None:
+    assert sitio.get("/api/productos").headers.get("cache-control") != "public, max-age=31536000, immutable"
+
+
 @pytest.mark.parametrize("ruta", ["/resultados", "/productos/5/historial", "/sin-cobertura"])
 def test_las_pantallas_entregan_la_interfaz_al_recargar(sitio: TestClient, ruta: str) -> None:
     respuesta = sitio.get(ruta)

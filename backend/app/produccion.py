@@ -19,18 +19,28 @@ from app.main import app as api
 
 CARPETA_INTERFAZ = RAIZ_PROYECTO / "frontend" / "dist"
 
+# Caché del navegador. Los archivos de /assets llevan una huella en el nombre (index-BME2D7dz.js):
+# cambian de nombre con cada versión, así que se pueden guardar un año. index.html (y las pantallas
+# que lo devuelven) se revalida siempre: sin esto el navegador seguía mostrando la versión anterior
+# después de publicar un cambio, hasta forzar la recarga (29 de noviembre de 2026).
+CACHE_ASSETS = "public, max-age=31536000, immutable"
+CACHE_PAGINA = "no-cache"
+
 
 class InterfazEstatica(StaticFiles):
     """Archivos de la interfaz. Las rutas de pantallas (/resultados) las resuelve React en index.html."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
         try:
-            return await super().get_response(path, scope)
+            respuesta = await super().get_response(path, scope)
         except (HTTPException, HTTPExceptionStarlette) as error:
             es_archivo = "." in path.rsplit("/", 1)[-1]  # /assets/x.js que no existe sigue siendo 404
             if error.status_code != 404 or es_archivo:
                 raise
-            return await super().get_response("index.html", scope)
+            respuesta = await super().get_response("index.html", scope)
+        es_asset = path.replace("\\", "/").startswith("assets/")
+        respuesta.headers["Cache-Control"] = CACHE_ASSETS if es_asset else CACHE_PAGINA
+        return respuesta
 
 
 def crear_sitio(carpeta: Path = CARPETA_INTERFAZ) -> FastAPI:

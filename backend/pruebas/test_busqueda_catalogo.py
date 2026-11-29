@@ -121,6 +121,8 @@ def test_un_modelo_de_una_sola_pieza_no_basta_para_aceptar_un_producto(catalogo:
         (criterios("tableta", "Lenovo", "Idea Tab"), "Tablet Lenovo Idea Tab 11 128 GB con Tab Pen"),
         (criterios("controles", plataforma="PS5", cantidad="2"), "Control Sony DualSense Edge PS5"),
         (criterios("audífono", "JBL"), "Audífonos JBL Tune 520BT"),
+        # Criterios reales de Haiku del 29 de noviembre de 2026: daba "sin cobertura"
+        (criterios("control de videojuegos", "Xbox", conectividad="inalámbrico", compatibilidad="Xbox Series X|S"), "Control Xbox Series X|S inalámbrico"),
         # Prueba del 29 de noviembre de 2026: llevaba al control de Switch 2
         (criterios("control", "Nintendo", "Switch Pro Controller", consola="Nintendo Switch"), "Control Nintendo Switch Pro Controller"),
         (criterios("control", "Nintendo", "Switch 2 Pro Controller"), "Control Nintendo Switch 2 Pro Controller"),

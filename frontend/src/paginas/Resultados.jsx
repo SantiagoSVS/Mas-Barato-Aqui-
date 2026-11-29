@@ -120,10 +120,12 @@ export default function Resultados() {
           {sinCosto.length > 0 && (
             <section className="seccion" aria-labelledby="titulo-sin-costo" data-cy="sin-costo">
               <h2 className="seccion__titulo" id="titulo-sin-costo">
-                Con envío por confirmar
+                {comparacion.recomendada_por_precio ? 'Otras opciones, ordenadas por precio' : 'Con envío por confirmar'}
               </h2>
               <span className="alternativa__detalle">
-                Estas tiendas no informan el envío antes de pagar, así que no las ordenamos con las demás.
+                {comparacion.recomendada_por_precio
+                  ? 'Ninguna de estas tiendas informa el envío antes de pagar: revísalo al pagar en cada una.'
+                  : 'Estas tiendas no informan el envío antes de pagar, así que no las ordenamos con las demás.'}
               </span>
               {Object.entries(comparacion.notas_envio).map(([tienda, nota]) => (
                 <Aviso key={tienda} tipo="info">

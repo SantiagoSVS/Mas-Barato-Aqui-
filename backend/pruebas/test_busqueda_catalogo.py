@@ -121,6 +121,9 @@ def test_un_modelo_de_una_sola_pieza_no_basta_para_aceptar_un_producto(catalogo:
         (criterios("tableta", "Lenovo", "Idea Tab"), "Tablet Lenovo Idea Tab 11 128 GB con Tab Pen"),
         (criterios("controles", plataforma="PS5", cantidad="2"), "Control Sony DualSense Edge PS5"),
         (criterios("audífono", "JBL"), "Audífonos JBL Tune 520BT"),
+        # Prueba del 29 de noviembre de 2026: llevaba al control de Switch 2
+        (criterios("control", "Nintendo", "Switch Pro Controller", consola="Nintendo Switch"), "Control Nintendo Switch Pro Controller"),
+        (criterios("control", "Nintendo", "Switch 2 Pro Controller"), "Control Nintendo Switch 2 Pro Controller"),
     ],
 )
 def test_un_modelo_escrito_distinto_sigue_encontrando_su_producto(
@@ -211,3 +214,17 @@ def test_un_producto_agotado_lo_dice_en_vez_de_decir_que_no_hay_precios(catalogo
 
     assert respuesta.comparacion.recomendada is None
     assert "Está agotado en Falabella según la última captura. Intenta de nuevo más tarde." in respuesta.comparacion.avisos
+
+
+def test_un_numero_de_version_no_pedido_no_gana_por_ser_mas_barato(catalogo: Session) -> None:
+    # El de Switch 2 más barato no debe reemplazar al de Switch que se pidió
+    capturar(catalogo, "Control Nintendo Switch 2 Pro Controller", 199_900)
+    capturar(catalogo, "Control Nintendo Switch Pro Controller", 287_900)
+
+    respuesta = resolver_consulta(
+        catalogo, Interprete(ProveedorFalso(), 0.5), "Control Nintendo Switch Pro Controller", None,
+        Configuracion(database_url="postgresql+psycopg://x@localhost/x"),
+        criterios("control", "Nintendo", "Switch Pro Controller", consola="Nintendo Switch"),
+    )
+
+    assert respuesta.comparacion.producto.nombre == "Control Nintendo Switch Pro Controller"

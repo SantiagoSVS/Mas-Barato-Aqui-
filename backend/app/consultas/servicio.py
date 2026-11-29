@@ -169,7 +169,8 @@ def _primero_el_mas_barato(
     saliendo solo del motor de costo.
     """
     mejor = encontrados[0]
-    empatados = [e for e in encontrados if (e.puntaje, e.afinidad) == (mejor.puntaje, mejor.afinidad)]
+    clave = lambda e: (e.puntaje, e.afinidad, e.numeros_de_mas)  # noqa: E731
+    empatados = [e for e in encontrados if clave(e) == clave(mejor)]
     if len(empatados) == 1:
         return encontrados
 

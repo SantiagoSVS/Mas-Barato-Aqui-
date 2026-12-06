@@ -77,6 +77,11 @@ class ConectorFalabella(Conector):
             self._umbral_envio_gratis = umbral["ENVIO_GRATIS_LABEL_AMOUNT"]
 
         producto = datos["props"]["pageProps"].get("productData")
+        if producto and not producto.get("variants") and producto.get("isOutOfStock"):
+            # Publicación agotada y sin vendedores: no hay precio que capturar en esta pasada. No es
+            # un error de la página (pasó con la freidora Oster en diciembre de 2026 y dejaba cada
+            # captura como "parcial"); se omite como un producto retirado.
+            return None
         if not producto or not producto.get("variants"):
             raise ErrorConector(f"La página del producto {producto_id} no trae datos del producto")
         variante = self._variante_principal(producto)

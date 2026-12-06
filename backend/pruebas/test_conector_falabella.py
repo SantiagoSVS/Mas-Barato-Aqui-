@@ -99,6 +99,28 @@ def test_producto_que_ya_no_existe_se_omite() -> None:
     assert conector.buscar(FREIDORA) == []
 
 
+def test_publicacion_agotada_y_sin_vendedores_se_omite_sin_error() -> None:
+    def sin_vendedores(producto: dict) -> None:
+        producto["variants"] = []
+        producto["isOutOfStock"] = True
+
+    conector, _ = crear({url_producto("73336565"): RespuestaFalsa(200, pagina_con(sin_vendedores))})
+
+    assert conector.buscar(FREIDORA) == []
+
+
+def test_sin_variantes_y_sin_aviso_de_agotado_sigue_siendo_un_error() -> None:
+    # Ante la duda (la página cambió), se avisa en lugar de suponer que está agotado
+    def sin_variantes(producto: dict) -> None:
+        producto["variants"] = []
+        producto.pop("isOutOfStock", None)
+
+    conector, _ = crear({url_producto("73336565"): RespuestaFalsa(200, pagina_con(sin_variantes))})
+
+    with pytest.raises(ErrorConector, match="no trae datos"):
+        conector.buscar(FREIDORA)
+
+
 def test_producto_sin_identificador_de_falabella_no_consulta_la_tienda() -> None:
     conector, sesion = crear({})
 

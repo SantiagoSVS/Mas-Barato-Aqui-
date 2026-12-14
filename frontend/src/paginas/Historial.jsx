@@ -25,6 +25,13 @@ const ESTILOS = [
 ]
 
 // P4 · Historial del producto (RF-09, RF-10)
+// Margen del 3 % arriba y abajo, en miles: con un precio que no cambió (todos los días igual) el
+// eje automático repetía la misma etiqueta ("$3600k" cinco veces); así cada marca es distinta.
+const DOMINIO_PRECIOS = [
+  (minimo) => Math.floor((minimo * 0.97) / 1000) * 1000,
+  (maximo) => Math.ceil((maximo * 1.03) / 1000) * 1000,
+]
+
 export default function Historial() {
   const { id } = useParams()
   const navegar = useNavigate()
@@ -101,7 +108,7 @@ export default function Historial() {
                   width={70}
                   tickFormatter={(v) => `$${Math.round(v / 1000)}k`}
                   tick={{ fontSize: 12, fill: '#4B5B7A' }}
-                  domain={['auto', 'auto']}
+                  domain={DOMINIO_PRECIOS}
                 />
                 <Tooltip formatter={(v) => pesos(v)} labelFormatter={fechaCorta} />
                 {series.map((s, i) => (
